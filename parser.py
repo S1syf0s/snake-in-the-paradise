@@ -14,6 +14,7 @@ class Parser:
 
         self._tokens = tokens
         self._current = 0
+        self._in_loop = 0
 
     def parse(self):
         
@@ -55,7 +56,7 @@ class Parser:
     def _statement(self):
         
         if self._match(TokenType.BREAK):
-
+            
             return self._brake_statement()
 
         if self._match(TokenType.FOR):
@@ -81,64 +82,76 @@ class Parser:
         return self._expression_statement()
     
     def _brake_statement(self):
-
+        
         keyword = self._previous()
+        
+        if self._in_loop == 0:
+
+            self._error(keyword, "Don't try to use 'break' before eating the apple")
 
         self._consume(TokenType.SEMICOLON, "Expect ';' after 'brake'")
 
         return Break(keyword)
 
     def _for_statement(self):
-
+        
         self._consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'")
-
-        initializer = None
-
-        if self._match(TokenType.SEMICOLON):
-
+        
+        self._in_loop += 1 
+        
+        try:
             initializer = None
-        
-        elif self._match(TokenType.VAR):
 
-            initializer = self._var_declaration()
+            if self._match(TokenType.SEMICOLON):
 
-        else:
-
-            initializer = self._expression_statement()
-        
-        condition = None
-
-        if not self._check(TokenType.SEMICOLON):
-
-            condition = self._expression()
-
-        self._consume(TokenType.SEMICOLON, "Expect ';' after loop condition")
-
-        increment = None
-
-        if not self._check(TokenType.RIGHT_PAREN):
-
-            increment = self._expression()
-
-        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after for clauses")
-        
-        body = self._statement()
-    
-        if increment is not None:
+                initializer = None
             
-            body = Block([body, Expression(increment)])
+            elif self._match(TokenType.VAR):
+
+                initializer = self._var_declaration()
+
+            else:
+
+                initializer = self._expression_statement()
+            
+            condition = None
+
+            if not self._check(TokenType.SEMICOLON):
+
+                condition = self._expression()
+
+            self._consume(TokenType.SEMICOLON, "Expect ';' after loop condition")
+
+            increment = None
+
+            if not self._check(TokenType.RIGHT_PAREN):
+
+                increment = self._expression()
+
+            self._consume(TokenType.RIGHT_PAREN, "Expect ')' after for clauses")
+            
+            body = self._statement()
         
-        if condition is None:
+            if increment is not None:
+                
+                body = Block([body, Expression(increment)])
+            
+            if condition is None:
 
-            condition = Literal(True)
+                condition = Literal(True)
 
-        body = While(condition, body)
+            body = While(condition, body)
 
-        if initializer is not None:
+            if initializer is not None:
 
-            body = Block([initializer, body])
-
-        return body
+                body = Block([initializer, body])
+        
+            return body
+        
+        finally:
+            
+            self._in_loop -= 1
+        
 
     def _if_statement(self):
 
@@ -179,14 +192,22 @@ class Parser:
         return Var(name, initializer)
     
     def _while_statement(self):
-
+        
         self._consume(TokenType.LEFT_PAREN, "Expect '(' afrer 'while'")
+        
+        self._in_loop += 1
 
-        condition = self._expression()
+        try: 
 
-        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after condition")
+            condition = self._expression()
 
-        body = self._statement()
+            self._consume(TokenType.RIGHT_PAREN, "Expect ')' after condition")
+
+            body = self._statement()
+        
+        finally:
+            
+            self._in_loop -= 1
 
         return While(condition, body)
 
