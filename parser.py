@@ -42,6 +42,10 @@ class Parser:
     def _declaration(self):
         
         try:
+            if self._match(TokenType.FUN):
+
+                return self._function("function")
+
             if self._match(TokenType.VAR):
 
                 return self._var_declaration()
@@ -70,6 +74,10 @@ class Parser:
         if self._match(TokenType.PRINT):
         
             return self._print_statement()
+        
+        if self._match(TokenType.RETURN):
+
+            return self._return_statement() 
 
         if self._match(TokenType.WHILE):
 
@@ -178,6 +186,19 @@ class Parser:
 
         return Print(value)
 
+    def _return_statement(self):
+
+        keyword = self._previous()
+
+        value = None
+
+        if not self._check(TokenType.SEMICOLON):
+
+            value = self._expression()
+
+        self._consume(TokenType.SEMICOLON, "Expect ';' after return value")
+        return Return(keyword, value)
+
     def _var_declaration(self):
         
         name = self._consume(TokenType.IDENTIFIER, "Expect variable name")
@@ -218,6 +239,35 @@ class Parser:
         self._consume(TokenType.SEMICOLON, "Expect ';' after expression")
 
         return Expression(expr)
+    
+    def _function(self, kind: str):
+
+        name = self._consume(TokenType.IDENTIFIER, f"Expect {kind} name")
+        self._consume(TokenType.LEFT_PAREN, f"Expect '(' after {kind} name")
+
+        parameters = []
+        
+        if not self._check(TokenType.RIGHT_PAREN):
+
+            while True:
+
+                if len(parameters) >= 255:
+                    
+                    self._error(self._peek(), "Can't have more than 255 parameters")
+
+                parameters.append(self._consume(TokenType.IDENTIFIER, "Expect parameter name"))
+
+                if not self._match(TokenType.COMMA):
+
+                    break
+
+        self._consume(TokenType.RIGHT_PAREN, "Expect ')' after parameters")
+       
+        self._consume(TokenType.LEFT_BRACE, f"Expect '{{' before {kind} body")
+            
+        body = self._block()
+
+        return Function(name, parameters, body)
 
     def _block(self):
 
@@ -347,7 +397,40 @@ class Parser:
             right = self._unary()
             return Unary(operator, right)
         
-        return self._primary()
+        return self._call()
+
+    def _finish_call(self, callee: Expr):
+
+        arguments = []
+        
+        while not self._check(TokenType.RIGHT_PAREN):
+
+            arguments.append(self._assignment())
+            
+            if len(arguments) >= 255:
+                self._error(self._peek(), "Can't have more than 255 arguments")
+    
+            if not self._match(TokenType.COMMA):
+                break
+
+        paren = self._consume(TokenType.RIGHT_PAREN, "Expect ')' after function arguments")
+
+        return Call(callee, paren, arguments)
+    
+    def _call(self):
+
+        expr = self._primary()
+
+        while (True):
+
+            if (self._match(TokenType.LEFT_PAREN)):
+                
+                expr = self._finish_call(expr)
+
+            else:
+                break
+        
+        return expr
 
     def _primary(self):
 

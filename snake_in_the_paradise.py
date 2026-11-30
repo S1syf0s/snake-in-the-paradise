@@ -24,13 +24,13 @@ class Snake:
             sys.exit(64)
 
         elif (len(args) == 1):
-            Snake._runFile(args[0])
+            Snake._run_file(args[0])
 
         else:
-            Snake._runPrompt()
+            Snake._run_prompt()
     
     @staticmethod
-    def _runFile(path: str):
+    def _run_file(path: str):
          
         file = open(path, "r")
         source = file.read()
@@ -44,7 +44,7 @@ class Snake:
             sys.exit(70)
     
     @staticmethod
-    def _runPrompt():
+    def _run_prompt():
         
         while True:
             
@@ -55,11 +55,11 @@ class Snake:
                 break
 
             else:
-                Snake._run(line)
+                Snake._run(line, repl=True)
                 Snake._had_error = False
 
     @staticmethod
-    def _run(source: str):
+    def _run(source: str, repl: bool = False):
         
         scanner = Scanner(source)
         tokens = scanner.scan_tokens()
@@ -69,7 +69,7 @@ class Snake:
         if Snake._had_error:
             return 
 
-        Snake._interpreter.interpret(statements) 
+        Snake._interpreter.interpret(statements, repl) 
 
     @staticmethod
     def error(token: Token, message: str):

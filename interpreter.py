@@ -1,11 +1,30 @@
+import time
+
 from expr import *
 from snake_token import Token
 from token_type import TokenType
 from runtime_error import RunTimeError
 from stmt import *
 from environment import Environment
+from lox_callable import LoxCallable
+from lox_function import LoxFunction
+from return_lox import ReturnException
 
 import __main__
+
+class Clock(LoxCallable):
+
+    def arity(self):
+       
+        return 0
+
+    def call(self, interpreter, arguments):
+
+        return time.time()
+
+    def __str__(self):
+
+        return "<native fn>"
 
 class BreakException(Exception):
     pass
@@ -14,17 +33,23 @@ class Interpreter:
     
     def __init__(self):
 
-        self._environment = Environment()
+        self._globals = Environment()
+        self._environment = self._globals 
+        
+        self._globals.define("clock", Clock())
 
-    def interpret(self, statements: list[Stmt]):
+    def interpret(self, statements: list[Stmt], repl: bool = False):
 
         try:
             for statement in statements:
                 
-                if isinstance(statement, Expression):
+                if repl and isinstance(statement, Expression):
 
                     value = self.evaluate(statement.expression)
-                    print(self._stringify(value))
+                    
+                    if value is not None:
+                        
+                        print(self._stringify(value))
 
                 else:
                     self._execute(statement)
@@ -62,7 +87,7 @@ class Interpreter:
 
                 condition = self.evaluate(condition)
                 
-                if condition == True:
+                if self._is_truthy(condition):
                     
                     return self.evaluate(then_branch)
                 
@@ -193,8 +218,28 @@ class Interpreter:
 
                         self._check_number_operands(operator, left, right)
                         return float(left) * float(right)
-                    
-                return None
+                
+                return None 
+            
+            case Call(callee, paren, arguments):
+
+                callee = self.evaluate(callee)
+                
+                evaluated_arguments = []
+                
+                for argument in arguments:
+
+                    evaluated_arguments.append(self.evaluate(argument))
+                
+                if not isinstance(callee, LoxCallable):
+
+                    raise RunTimeError(paren, "Can only call functions and classes")
+                
+                if len(evaluated_arguments) != callee.arity():
+
+                    raise RunTimeError(paren, f"Expected {callee.arity()} arguments but got {len(evaluated_arguments)}")
+
+                return callee.call(self, evaluated_arguments)
     
     def _execute(self, stmt: Stmt):
 
@@ -213,6 +258,16 @@ class Interpreter:
                 value = self.evaluate(expression)
                 print(self._stringify(value))
 
+            case Return(keyword, value):
+
+                evaluated_value = None
+
+                if value is not None:
+
+                    evaluated_value = self.evaluate(value)
+                    
+                raise ReturnException(evaluated_value)
+
             case Var(name, initializer):
                 
                 value = None
@@ -225,6 +280,11 @@ class Interpreter:
                 
                 return None
             
+            case Function(name, params, body):
+
+                function = LoxFunction(stmt, self._environment)
+                self._environment.define(name.lexeme, function)
+
             case While(condition, body):
                 
                 try:

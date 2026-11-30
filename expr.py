@@ -16,6 +16,12 @@ class Binary(Expr):
     right: Expr
 
 @dataclass
+class Call(Expr):
+    callee: Expr
+    paren: Token
+    arguments: list[expr]
+
+@dataclass
 class Grouping(Expr):
     expression: Expr
 

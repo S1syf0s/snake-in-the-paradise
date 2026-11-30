@@ -9,6 +9,12 @@ class Block(Stmt):
     statements: list[Stmt]
 
 @dataclass
+class Function(Stmt):
+    name: Token
+    params: List[Token]
+    body: List[Stmt]
+
+@dataclass
 class Expression(Stmt):
     expression: Expr
 
@@ -21,6 +27,11 @@ class If(Stmt):
 @dataclass
 class Print(Stmt):
     expression: Expr
+
+@dataclass
+class Return(Stmt):
+    keyword: Token
+    value: Expr
 
 @dataclass
 class Var(Stmt):

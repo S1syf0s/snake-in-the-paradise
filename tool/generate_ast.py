@@ -14,6 +14,7 @@ class GenerateAst:
         GenerateAst._define_ast(output_dir, "Expr", [
             "Assing      : Token name, Expr value",
             "Binary      : Expr left, Token operator, Expr right",
+            "Call        : Expr callee, Token paren, list[expr] arguments", 
             "Grouping    : Expr expression",
             "Literal     : object value",
             "Logical     : Expr left, Token operator, Expr right",
@@ -24,9 +25,11 @@ class GenerateAst:
 
         GenerateAst._define_ast(output_dir, "Stmt", [
             "Block       : list[Stmt] statements",
+            "Function    : Token name, List[Token] params, List[Stmt] body",
             "Expression  : Expr expression",
             "If          : Expr condition, Stmt then_branch, Stmt else_branch",
             "Print       : Expr expression",
+            "Return      : Token keyword, Expr value",
             "Var         : Token name, Expr initializer",
             "While       : Expr condition, Stmt body",
             "Break       : Token keyword"
