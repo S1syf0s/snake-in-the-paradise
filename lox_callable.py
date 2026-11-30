@@ -6,4 +6,3 @@ class LoxCallable:
     def call(self, interpreter, arguments):
         raise NotImplementedError
     
-
