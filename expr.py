@@ -4,7 +4,7 @@ from snake_token import Token
 class Expr:
     pass
 
-@dataclass
+@dataclass(eq=False)
 class Assing(Expr):
     name: Token
     value: Expr
@@ -46,7 +46,7 @@ class Unary(Expr):
     operator: Token
     right: Expr
 
-@dataclass
+@dataclass(eq=False)
 class Variable(Expr):
     name: Token
 

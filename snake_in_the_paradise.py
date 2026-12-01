@@ -5,6 +5,7 @@ from ast_printer import AstPrinter
 from parser import Parser
 from runtime_error import RunTimeError
 from interpreter import Interpreter
+from resolver import Resolver
 
 import sys
 
@@ -68,6 +69,12 @@ class Snake:
 
         if Snake._had_error:
             return 
+        
+        resolver = Resolver(Snake._interpreter)
+        resolver.resolve(statements)
+        
+        if Snake._had_error:
+            return
 
         Snake._interpreter.interpret(statements, repl) 
 

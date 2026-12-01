@@ -42,7 +42,21 @@ class Environment:
 
         self._values[name] = value
 
+    def get_at(self, distance, name):
 
+        return self.ancestor(distance)._values.get(name)
+    
+    def assign_at(self, distance, name, value):
 
+        self.ancestor(distance)._values[name.lexeme] = value
+
+    def ancestor(self, distance):
+
+        environment = self
+        
+        for i in range(distance):
+            environment = environment._enclosing
+
+        return environment
 
 

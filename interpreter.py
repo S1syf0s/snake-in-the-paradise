@@ -37,6 +37,7 @@ class Interpreter:
         self._environment = self._globals 
         
         self._globals.define("clock", Clock())
+        self._locals = {} 
 
     def interpret(self, statements: list[Stmt], repl: bool = False):
 
@@ -116,13 +117,22 @@ class Interpreter:
             
             case Variable(name):
 
-                return self._environment.get(name)
+                return self._look_up_variable(name, expr)
 
             case Assing(name, value):
 
                 value = self.evaluate(value)
                 
-                self._environment.assign(name, value)
+                distance = self._locals.get(expr)
+
+                if distance is not None:
+
+                    self._environment.assign_at(distance, name, value)
+                
+                else:
+                    
+                    self._globals.assign(name, value)
+                
                 return value
 
             case Binary(left, operator, right):
@@ -313,7 +323,22 @@ class Interpreter:
                     self._execute(else_branch)
 
                 return None
-        
+    
+    def _resolve(self, expr, depth):
+
+        self._locals[expr] = depth
+
+    def _look_up_variable(self, name, expr):
+
+        distance = self._locals.get(expr)
+
+        if distance is not None:
+
+            return self._environment.get_at(distance, name.lexeme)
+
+        else:
+            return self._globals.get(name)
+
     def execute_block(self, statements, environment):
 
         previous = self._environment
