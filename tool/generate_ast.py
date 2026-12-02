@@ -25,7 +25,8 @@ class GenerateAst:
 
         GenerateAst._define_ast(output_dir, "Stmt", [
             "Block       : list[Stmt] statements",
-            "Function    : Token name, List[Token] params, List[Stmt] body",
+            "Function    : Token name, list[Token] params, list[Stmt] body",
+            "Class       : Token name, list[Function] methods",
             "Expression  : Expr expression",
             "If          : Expr condition, Stmt then_branch, Stmt else_branch",
             "Print       : Expr expression",

@@ -11,8 +11,13 @@ class Block(Stmt):
 @dataclass
 class Function(Stmt):
     name: Token
-    params: List[Token]
-    body: List[Stmt]
+    params: list[Token]
+    body: list[Stmt]
+
+@dataclass
+class Class(Stmt):
+    name: Token
+    methods: list[Function]
 
 @dataclass
 class Expression(Stmt):

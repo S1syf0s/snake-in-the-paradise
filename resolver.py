@@ -36,7 +36,12 @@ class Resolver:
                     self._resolve_stmt(statement)
 
                 self._end_scope()
-            
+        
+            case Class(name, methods):
+
+                self._declare(name)
+                self._define(name)
+
             case Expression(expression):
 
                 self._resolve_expr(expression)

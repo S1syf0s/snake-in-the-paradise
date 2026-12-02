@@ -9,6 +9,7 @@ from environment import Environment
 from lox_callable import LoxCallable
 from lox_function import LoxFunction
 from return_lox import ReturnException
+from lox_class import LoxClass
 
 import __main__
 
@@ -311,7 +312,14 @@ class Interpreter:
 
                 self.execute_block(statements, Environment(self._environment))
                 return None
-            
+
+            case Class(name, methods):
+
+                self._environment.define(name.lexeme, None)
+                klass = LoxClass(name.lexeme)
+                self._environment.assign(name, klass)
+                return None
+    
             case If(condition, then_branch, else_branch):
 
                 if self._is_truthy(self.evaluate(condition)):
