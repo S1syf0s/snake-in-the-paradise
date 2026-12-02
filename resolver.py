@@ -9,6 +9,7 @@ import __main__
 class FunctionType(Enum):
 
     NONE = auto()
+    INITIALIZER = auto()
     FUNCTION = auto()
     METHOD = auto()
 
@@ -58,6 +59,11 @@ class Resolver:
                 for method in methods:
                     
                     declaration = FunctionType.METHOD
+                    
+                    if method.name.lexeme == "init":
+                        
+                        declaration = FunctionType.INITIALIZER
+
                     self._resolve_function(method, declaration)
                 
                 self._end_scope()
@@ -88,6 +94,10 @@ class Resolver:
                 
                 if value is not None:
                     
+                    if self._current_function == FunctionType.INITIALIZER:
+
+                        __main__.Snake.error(keyword, "Can't return a value from an initializer")
+
                     self._resolve_expr(value)
             
             case While(condition, body):

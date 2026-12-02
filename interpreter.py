@@ -321,7 +321,7 @@ class Interpreter:
             
             case Function(name, params, body):
 
-                function = LoxFunction(stmt, self._environment)
+                function = LoxFunction(stmt, self._environment, False)
                 self._environment.define(name.lexeme, function)
 
             case While(condition, body):
@@ -349,7 +349,7 @@ class Interpreter:
 
                 for method in methods:
 
-                    function = LoxFunction(method, self._environment)
+                    function = LoxFunction(method, self._environment, method.name.lexeme == "init")
                     methods1[method.name.lexeme] = function
 
                 klass = LoxClass(name.lexeme, methods1)
