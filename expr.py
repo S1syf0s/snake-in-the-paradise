@@ -22,6 +22,11 @@ class Call(Expr):
     arguments: list[expr]
 
 @dataclass
+class Get(Expr):
+    objectt: Expr
+    name: Token
+
+@dataclass
 class Grouping(Expr):
     expression: Expr
 
@@ -34,6 +39,16 @@ class Logical(Expr):
     left: Expr
     operator: Token
     right: Expr
+
+@dataclass
+class Set(Expr):
+    objectt: Expr
+    name: Token
+    value: Expr
+
+@dataclass(eq=False)
+class This(Expr):
+    keyword: Token
 
 @dataclass
 class Conditional(Expr):

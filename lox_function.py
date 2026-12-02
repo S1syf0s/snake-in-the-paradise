@@ -8,6 +8,13 @@ class LoxFunction(LoxCallable):
 
         self._declaration = declaration
         self._closure = closure 
+    
+    def bind(self, instance):
+
+        environment = Environment(self._closure)
+        environment.define("this", instance)
+        
+        return LoxFunction(self._declaration, environment)
 
     def call(self, interpreter, arguments):
         
@@ -26,7 +33,7 @@ class LoxFunction(LoxCallable):
             return return_value.value
 
         return None
-    
+        
     def arity(self):
 
         return len(self._declaration.params)

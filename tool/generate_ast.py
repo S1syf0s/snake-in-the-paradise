@@ -15,9 +15,12 @@ class GenerateAst:
             "Assing      : Token name, Expr value",
             "Binary      : Expr left, Token operator, Expr right",
             "Call        : Expr callee, Token paren, list[expr] arguments", 
+            "Get         : Expr objectt, Token name",
             "Grouping    : Expr expression",
             "Literal     : object value",
             "Logical     : Expr left, Token operator, Expr right",
+            "Set         : Expr objectt, Token name, Expr value",
+            "This        : Token keyword",
             "Conditional : Expr condition, Expr then_branch, Expr else_branch",
             "Unary       : Token operator, Expr right",
             "Variable    : Token name"
@@ -57,7 +60,14 @@ class GenerateAst:
     @staticmethod
     def _define_type(writer, base_name: str, class_name: str, field_list: str):
         
-        writer.write("@dataclass\n")
+        writer.write("@dataclass")
+        
+        if class_name == "Assing" or class_name == "Variable" or class_name == "This":
+            
+            writer.write("(eq=False)")
+        
+        writer.write("\n")
+
         writer.write(f"class {class_name}({base_name}):\n")
         
         fields = field_list.split(", ")

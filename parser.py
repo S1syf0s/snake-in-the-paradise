@@ -314,6 +314,11 @@ class Parser:
                 name = expr.name
                 return Assing(name, value)
             
+            elif isinstance(expr, Get):
+
+                get = expr
+                return Set(get.objectt, get.name, value)
+
             self._error(equals, "Invalid assignment target")
 
         return expr
@@ -446,8 +451,15 @@ class Parser:
             if (self._match(TokenType.LEFT_PAREN)):
                 
                 expr = self._finish_call(expr)
+            
+            elif self._match(TokenType.DOT):
+                
+                name = self._consume(TokenType.IDENTIFIER, "Expect property name after '.'")
+                
+                expr = Get(expr, name)
 
             else:
+                
                 break
         
         return expr
@@ -469,6 +481,10 @@ class Parser:
         if self._match(TokenType.NUMBER, TokenType.STRING):
 
             return Literal(self._previous().literal)
+        
+        if self._match(TokenType.THIS):
+
+            return This(self._previous())
 
         if self._match(TokenType.IDENTIFIER):
 

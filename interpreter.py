@@ -10,6 +10,7 @@ from lox_callable import LoxCallable
 from lox_function import LoxFunction
 from return_lox import ReturnException
 from lox_class import LoxClass
+from lox_instance import LoxInstance
 
 import __main__
 
@@ -84,6 +85,23 @@ class Interpreter:
                         return left
 
                 return self.evaluate(right)
+
+            case Set(objectt, name, value):
+
+                object1 = self.evaluate(objectt)
+                
+                if not isinstance(object1, LoxInstance):
+
+                    raise RunTimeError(name, "Only instances have fields")
+                
+                value = self.evaluate(value)
+                
+                object1.set(name, value)
+                return value
+            
+            case This(keyword):
+
+                return self._look_up_variable(keyword, expr)
 
             case Conditional(condition, then_branch, else_branch):
 
@@ -251,6 +269,16 @@ class Interpreter:
                     raise RunTimeError(paren, f"Expected {callee.arity()} arguments but got {len(evaluated_arguments)}")
 
                 return callee.call(self, evaluated_arguments)
+            
+            case Get(objectt, name):
+
+                object1 = self.evaluate(objectt)
+                
+                if isinstance(object1, LoxInstance):
+
+                    return object1.get(name) 
+
+                raise RunTimeError(name, "Only instances have properties")
     
     def _execute(self, stmt: Stmt):
 
@@ -316,7 +344,15 @@ class Interpreter:
             case Class(name, methods):
 
                 self._environment.define(name.lexeme, None)
-                klass = LoxClass(name.lexeme)
+                
+                methods1 = {}
+
+                for method in methods:
+
+                    function = LoxFunction(method, self._environment)
+                    methods1[method.name.lexeme] = function
+
+                klass = LoxClass(name.lexeme, methods1)
                 self._environment.assign(name, klass)
                 return None
     

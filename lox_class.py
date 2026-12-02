@@ -3,10 +3,19 @@ from lox_instance import LoxInstance
 
 class LoxClass(LoxCallable):
 
-    def __init__(self, name):
+    def __init__(self, name, methods):
 
         self._name = name
+        self._methods = methods
     
+    def find_method(self, name):
+
+        if name in self._methods:
+            
+            return self._methods[name]
+        
+        return None
+
     def call(self, interpreter, arguments):
 
         instance = LoxInstance(self)
