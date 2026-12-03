@@ -19,6 +19,7 @@ class GenerateAst:
             "Grouping    : Expr expression",
             "Literal     : object value",
             "Logical     : Expr left, Token operator, Expr right",
+            "Super       : Token keyword, Token method",
             "Set         : Expr objectt, Token name, Expr value",
             "This        : Token keyword",
             "Conditional : Expr condition, Expr then_branch, Expr else_branch",
@@ -29,7 +30,7 @@ class GenerateAst:
         GenerateAst._define_ast(output_dir, "Stmt", [
             "Block       : list[Stmt] statements",
             "Function    : Token name, list[Token] params, list[Stmt] body",
-            "Class       : Token name, list[Function] methods",
+            "Class       : Token name, Variable superclass, list[Function] methods",
             "Expression  : Expr expression",
             "If          : Expr condition, Stmt then_branch, Stmt else_branch",
             "Print       : Expr expression",
@@ -62,7 +63,7 @@ class GenerateAst:
         
         writer.write("@dataclass")
         
-        if class_name == "Assing" or class_name == "Variable" or class_name == "This":
+        if class_name == "Assing" or class_name == "Variable" or class_name == "This" or class_name == "Super":
             
             writer.write("(eq=False)")
         

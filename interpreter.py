@@ -98,7 +98,22 @@ class Interpreter:
                 
                 object1.set(name, value)
                 return value
-            
+
+            case Super(keyword, method):
+
+                distance = self._locals[expr]
+                superclass = self._environment.get_at(distance, "super")
+                
+                objectt = self._environment.get_at(distance - 1, "this")
+
+                method = superclass.find_method(method.lexeme)
+                
+                if method is None:
+
+                    raise RunTimeError(method, f"Undefined property {method.lexeme}")
+
+                return method.bind(objectt)
+
             case This(keyword):
 
                 return self._look_up_variable(keyword, expr)
@@ -341,18 +356,38 @@ class Interpreter:
                 self.execute_block(statements, Environment(self._environment))
                 return None
 
-            case Class(name, methods):
+            case Class(name, superclass, methods):
+                
+                superclass_value = None
+                
+                if superclass is not None:
+                    
+                    superclass_value = self.evaluate(superclass)
+
+                    if not isinstance(superclass_value, LoxClass):
+
+                        raise RunTimeError(superclass.name, "Superclass must be a class")
 
                 self._environment.define(name.lexeme, None)
                 
+                if superclass is not None:
+
+                    self._environment = Environment(self._environment)
+                    self._environment.define("super", superclass_value)
+
                 methods1 = {}
 
                 for method in methods:
 
                     function = LoxFunction(method, self._environment, method.name.lexeme == "init")
                     methods1[method.name.lexeme] = function
+                
+                klass = LoxClass(name.lexeme, superclass_value, methods1)
+                
+                if superclass is not None:
 
-                klass = LoxClass(name.lexeme, methods1)
+                    self._environment = self._environment._enclosing
+
                 self._environment.assign(name, klass)
                 return None
     

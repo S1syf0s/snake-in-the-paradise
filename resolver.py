@@ -17,6 +17,7 @@ class ClassType(Enum):
 
     NONE = auto()
     CLASS = auto()
+    SUBCLASS = auto()
 
 class Resolver:
 
@@ -45,7 +46,7 @@ class Resolver:
 
                 self._end_scope()
         
-            case Class(name, methods):
+            case Class(name, superclass, methods):
                 
                 enclosing_class = self._current_class
                 self._current_class = ClassType.CLASS 
@@ -53,6 +54,20 @@ class Resolver:
                 self._declare(name)
                 self._define(name)
                 
+                if superclass is not None and name.lexeme == superclass.name.lexeme:
+                    
+                    __main__.Snake.error(superclass.name, "A class can't inherit from itself")
+
+                if superclass is not None:
+                    
+                    self._current_class = ClassType.SUBCLASS
+                    self._resolve_stmt(superclass)
+                
+                if superclass is not None:
+                    
+                    self._begin_scope()
+                    self._scopes[-1]["super"] = True
+
                 self._begin_scope()
                 self._scopes[-1]["this"] = True
 
@@ -67,6 +82,11 @@ class Resolver:
                     self._resolve_function(method, declaration)
                 
                 self._end_scope()
+                
+                if superclass is not None:
+
+                    self._end_scope()
+
                 self._current_class = enclosing_class
 
             case Expression(expression):
@@ -168,11 +188,23 @@ class Resolver:
 
                 self._resolve_expr(left)
                 self._resolve_expr(right)
-
+            
             case Set(objectt, name, value):
 
                 self._resolve_expr(value)
                 self._resolve_expr(objectt)
+            
+            case Super(keyword, method):
+                
+                if self._current_class == ClassType.NONE:
+
+                    __main__.Snake.error(keyword, "Cant't use 'super' outside of a class")
+                
+                elif self._current_class is not ClassType.SUBCLASS:
+
+                    __main__.Snake.error(keyword, "Can't use 'super' in a class with no superclass")
+
+                self._resolve_local(expr, keyword)
 
             case This(keyword):
                 

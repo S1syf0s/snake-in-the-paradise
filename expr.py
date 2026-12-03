@@ -40,6 +40,11 @@ class Logical(Expr):
     operator: Token
     right: Expr
 
+@dataclass(eq=False)
+class Super(Expr):
+    keyword: Token
+    method: Token
+
 @dataclass
 class Set(Expr):
     objectt: Expr

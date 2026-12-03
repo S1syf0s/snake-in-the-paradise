@@ -3,10 +3,11 @@ from lox_instance import LoxInstance
 
 class LoxClass(LoxCallable):
 
-    def __init__(self, name, methods):
+    def __init__(self, name, superclass, methods):
 
         self._name = name
         self._methods = methods
+        self._superclass = superclass
     
     def find_method(self, name):
 
@@ -14,6 +15,10 @@ class LoxClass(LoxCallable):
             
             return self._methods[name]
         
+        if self._superclass is not None:
+
+            return self._superclass.find_method(name)
+
         return None
 
     def call(self, interpreter, arguments):

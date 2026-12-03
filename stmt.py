@@ -17,6 +17,7 @@ class Function(Stmt):
 @dataclass
 class Class(Stmt):
     name: Token
+    superclass: Variable
     methods: list[Function]
 
 @dataclass
